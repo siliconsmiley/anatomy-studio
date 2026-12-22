@@ -1,1 +1,12 @@
+# Check out text files with LF on every platform, so generated-file
+# checks and header checks match on Windows (core.autocrlf=true) too.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.webp binary
+*.gz binary
+*.bin binary
+*.glb binary
 public/models/san/originalSAN.vtk binary
