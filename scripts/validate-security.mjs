@@ -3,8 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const built = process.argv.includes('--built');
-const headers = read(built ? 'dist/_headers' : 'public/_headers');
-const globalHeaders = headers.split(/\r?\n\/\*\r?\n/)[1].split(/\r?\n\S/)[0];
+// Git may check text files out with CRLF line endings (core.autocrlf on Windows).
+const headers = read(built ? 'dist/_headers' : 'public/_headers').replace(/\r\n/g, '\n');
+const globalHeaders = headers.split('\n/*\n')[1].split(/\n\S/)[0];
 for (const name of [
   'Content-Security-Policy', 'Strict-Transport-Security', 'X-Content-Type-Options',
   'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy',
@@ -17,7 +18,7 @@ assert.match(globalHeaders, /\bframe-ancestors 'none';/);
 assert.match(globalHeaders, /X-Frame-Options: DENY/);
 assert.match(globalHeaders, /X-Content-Type-Options: nosniff/);
 for (const page of ['/', '/index.html']) {
-  const rule = headers.split(`\n${page}\n`)[1]?.split(/\r?\n\S/)[0];
+  const rule = headers.split(`\n${page}\n`)[1]?.split(/\n\S/)[0];
   assert(rule?.includes('no-transform'), `${page}: prevent automatic edge script injection`);
 }
 

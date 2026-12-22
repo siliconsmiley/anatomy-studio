@@ -1560,6 +1560,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 5 / 4;
+  /* Vertical swipes step CT slices (ThoraxCT pointer handlers), not the page. */
+  touch-action: pan-x;
   border-radius: 8px;
   overflow: hidden;
   background: #090b0c;

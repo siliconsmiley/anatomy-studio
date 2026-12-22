@@ -6,9 +6,9 @@ import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
-import { readProgressRecords } from '../app/curriculum.ts';
 import {
   begin,
+  readStoredProgressRecords as readProgressRecords,
   beginRecall,
   linkedLesson,
   reviewAngleShift,
@@ -295,7 +295,8 @@ try {
   writeLocal('dark', false);
   assert.equal(readLocal('dark', true), false);
   writeLocal('lessons', { [first]: { score: '<invalid>' }, [second]: { step: 2 }, removed: { score: 1 } });
-  assert.deepEqual(readProgressRecords(), { [second]: { step: 2 } });
+  // The startup loader cannot see the course. begin() clamps stale steps and misses.
+  assert.deepEqual(readProgressRecords(), { [second]: { step: 2 }, removed: { score: 1 } });
   writeLocal('lessons', { app: 'other', records });
   assert.deepEqual(readProgressRecords(), {});
   writeLocal('lessons', []);

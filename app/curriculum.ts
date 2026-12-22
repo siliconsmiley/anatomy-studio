@@ -1,7 +1,7 @@
 import { reviewMap } from './question-links.ts';
 import { BLOCKS } from './course-content.ts';
 import { PRACTICALS, type Practical } from './practicals.ts';
-import { readLocal, type RecordsByLesson, type StudyRecord } from './studio.ts';
+import type { RecordsByLesson, StudyRecord } from './studio';
 
 const lookup = new Map(PRACTICALS.map((l) => [l.id, l]));
 export const chapters = BLOCKS.map((block, index) => ({
@@ -97,22 +97,4 @@ export function parseProgressBackup(raw: unknown): RecordsByLesson | null {
     next[key] = clean;
   }
   return Object.keys(next).length ? next : null;
-}
-
-export function readProgressRecords(): RecordsByLesson {
-  const raw = readLocal<unknown>('lessons', null);
-  const parsed = parseProgressBackup(raw);
-  if (parsed) return parsed;
-
-  // A saved record may be stale after the course changes. Keep any other
-  // valid lessons while excluding malformed or outdated entries.
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  if ('records' in raw || 'app' in raw || 'version' in raw) return {};
-  const valid: RecordsByLesson = {};
-  for (const [key, value] of Object.entries(raw)) {
-    if (!lookup.has(key) && key !== 'mixed' && key !== 'mixed-male') continue;
-    const record = parseProgressBackup({ [key]: value });
-    if (record) Object.assign(valid, record);
-  }
-  return valid;
 }

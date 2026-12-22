@@ -888,13 +888,16 @@ export default function AnatomyScene(props: Props) {
       if (done >= total) ready = true;
     }
     function pumpChunks() {
-      while (activeWorkers < 3 && !disposed && latest.current.atlas === atlas) {
+      // A failed chunk aborts the scene signal; queue no further chunks after that.
+      while (activeWorkers < 3 && !disposed && !signal.aborted && latest.current.atlas === atlas) {
         const defer = !!latest.current.progressivePicking;
         const chunk = takeChunk(defer ? latest.current.state : undefined, defer);
         if (chunk === undefined) break;
         activeWorkers++;
         void loadChunk(chunk)
           .catch(() => {
+            // Report only the first failure; siblings reject with the aborted signal.
+            if (signal.aborted) return;
             // Stop sibling workers before they can report progress after failure.
             abort.abort();
             if (!disposed && latest.current.atlas === atlas)
@@ -902,13 +905,13 @@ export default function AnatomyScene(props: Props) {
           })
           .finally(() => {
             activeWorkers--;
-            if (!disposed && latest.current.atlas === atlas) {
+            if (!disposed && !signal.aborted && latest.current.atlas === atlas) {
               reportProgress();
               pumpChunks();
             }
           });
       }
-      if (activeWorkers === 0) reportProgress();
+      if (activeWorkers === 0 && !signal.aborted) reportProgress();
     }
     redraw.current = () => {
       pumpChunks();
